@@ -81,7 +81,7 @@ class DjBoothEngine(
 
         val attrs = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.CONTENT_TYPE_MUSIC)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
         playerA = ExoPlayer.Builder(context)
@@ -189,6 +189,7 @@ class DjBoothEngine(
         ensureInitialized()
         val player = if (isDeckA) playerA else playerB
         player?.let { p ->
+            p.playWhenReady = false
             p.setMediaItem(MediaItem.fromUri(Uri.parse(track.uriString)))
             p.prepare()
             p.seekTo(0L)
@@ -402,7 +403,10 @@ class DjBoothEngine(
 
             val incomingPlayer = if (incomingIsA) playerA else playerB
             val outgoingPlayer = if (incomingIsA) playerB else playerA
-            incomingPlayer?.play()
+            incomingPlayer?.let { p ->
+                if (p.playbackState == Player.STATE_ENDED) p.seekTo(0L)
+                p.play()
+            }
 
             val totalMs = crossfadeSeconds * 1000L
             val steps = (totalMs / 40L).toInt().coerceAtLeast(20)

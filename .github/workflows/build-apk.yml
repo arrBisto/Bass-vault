@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Assemble Debug & Release APK
+    name: Assemble Debug APK
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +25,14 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Prepare Debug Keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew

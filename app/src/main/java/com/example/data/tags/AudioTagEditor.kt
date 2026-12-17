@@ -102,7 +102,9 @@ object AudioTagEditor {
     private fun saveCachedArtwork(context: Context, trackKey: String, bytes: ByteArray): String? {
         return runCatching {
             val dir = File(context.cacheDir, "artwork").apply { mkdirs() }
-            val file = File(dir, "art_${trackKey.hashCode().toUInt()}.jpg")
+            val prefix = "art_${trackKey.hashCode().toUInt()}"
+            dir.listFiles { f -> f.name.startsWith(prefix) }?.forEach { it.delete() }
+            val file = File(dir, "${prefix}_${System.currentTimeMillis()}.jpg")
             file.writeBytes(bytes)
             file.absolutePath
         }.getOrNull()
@@ -468,7 +470,8 @@ object AudioTagEditor {
         draft.trackNumber.toIntOrNull()?.let { trackNum ->
             val dataPayload = ByteArray(16).apply {
                 this[3] = 0 // type 0 implicit
-                this[11] = trackNum.toByte()
+                this[10] = (trackNum shr 8).toByte()
+                this[11] = (trackNum and 0xFF).toByte()
             }
             items.write(wrapAtom("trkn", wrapAtom("data", dataPayload)))
         }

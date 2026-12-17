@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +79,7 @@ import com.example.ui.theme.LocalNeonPalette
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -261,7 +263,7 @@ fun EqualizerScreen(
                         ) {
                             Text("PRE-AMP INPUT GAIN", style = MaterialTheme.typography.labelMedium, color = EqAmber)
                             Text(
-                                text = "%+.1f dB".format(profile.preAmpDb),
+                                text = String.format(Locale.US, "%+.1f dB", profile.preAmpDb),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = TextPrimary
                             )
@@ -434,12 +436,14 @@ private fun HeatMapEqBandColumn(
         else -> Color(0xFF00B8D4)
     }
 
+    val latestOnGainChange by rememberUpdatedState(onGainChange)
+
     Column(
         modifier = modifier.fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "%+.0f".format(gainDb),
+            text = String.format(Locale.US, "%+.0f", gainDb),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
             color = heatColor
         )
@@ -449,12 +453,12 @@ private fun HeatMapEqBandColumn(
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 3.dp)
-                .pointerInput(gainDb) {
+                .pointerInput(Unit) {
                     detectDragGestures { change, _ ->
                         change.consume()
                         val yRatio = 1f - (change.position.y / size.height.toFloat()).coerceIn(0f, 1f)
                         val newGain = (-15f + yRatio * 30f).coerceIn(-15f, 15f)
-                        onGainChange(newGain)
+                        latestOnGainChange(newGain)
                     }
                 }
         ) {
@@ -522,17 +526,19 @@ private fun RotaryDialControl(
     onValueChange: (Float) -> Unit
 ) {
     val clamped = value.coerceIn(0f, 1f)
+    val latestValue by rememberUpdatedState(clamped)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = accent)
         Spacer(Modifier.height(10.dp))
         Box(
             modifier = Modifier
                 .size(106.dp)
-                .pointerInput(clamped) {
+                .pointerInput(Unit) {
                     detectDragGestures { change, dragAmount ->
                         change.consume()
                         val delta = (-dragAmount.y + dragAmount.x) / 220f
-                        onValueChange((clamped + delta).coerceIn(0f, 1f))
+                        latestOnValueChange((latestValue + delta).coerceIn(0f, 1f))
                     }
                 },
             contentAlignment = Alignment.Center

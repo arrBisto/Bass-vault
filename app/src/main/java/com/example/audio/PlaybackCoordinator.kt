@@ -45,6 +45,7 @@ class PlaybackCoordinator(private val context: Context) {
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
+    private var desiredGapless: Boolean = true
 
     fun connect() {
         if (controllerFuture != null) return
@@ -59,6 +60,7 @@ class PlaybackCoordinator(private val context: Context) {
                 controller = mc
                 attachPlayerListener(mc)
                 syncFromController(mc)
+                setGaplessPlayback(desiredGapless)
             }
         }, ContextCompat.getMainExecutor(context))
 
@@ -216,6 +218,7 @@ class PlaybackCoordinator(private val context: Context) {
     }
 
     fun setGaplessPlayback(enabled: Boolean) {
+        desiredGapless = enabled
         val mc = controller ?: return
         val cmd = androidx.media3.session.SessionCommand(
             PlaybackService.ACTION_SET_GAPLESS,

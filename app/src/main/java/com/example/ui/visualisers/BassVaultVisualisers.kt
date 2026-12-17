@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -58,6 +59,7 @@ fun RealTimeAudioVisualiser(
 
     var phase by remember { mutableFloatStateOf(0f) }
     val peakHold = remember { FloatArray(48) }
+    val latestFrame by rememberUpdatedState(frame)
 
     // Frame-paced animation loop tuned for 60Hz or 144Hz OLED panels
     LaunchedEffect(frameRateHz, isPlaying, bpm) {
@@ -71,7 +73,7 @@ fun RealTimeAudioVisualiser(
                     prevFrameNs = now
                     lastEmitNs = now
                     val speedScale = (if (isPlaying) 1.0f else 0.15f) * (bpm.coerceIn(70, 180) / 120f)
-                    phase += dt * speedScale * (1f + frame.bassEnergy * 1.4f)
+                    phase += dt * speedScale * (1f + latestFrame.bassEnergy * 1.4f)
                 }
             }
         }
@@ -377,7 +379,6 @@ private fun DrawScope.drawPlasmaEnergyOrb(
         val spec = frame.spectrum[(f * 3) % frame.spectrum.size]
         val spikeR = orbR * (1.1f + spec * 1.15f + frame.beatPulse * 0.5f * strobeIntensity)
         val path = Path().apply {
-            moveTo(cx + cos(baseAngle) * orbR * 0.5f, cy + sin(baseAngle) * orbR * 0.5f)
             val midAngle = baseAngle + sin(phase * 9f + f) * 0.25f
             moveTo(cx, cy)
             lineTo(cx + cos(midAngle) * orbR * 0.85f, cy + sin(midAngle) * orbR * 0.85f)

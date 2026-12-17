@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 
 class MediaScannerRepository(
     private val context: Context,
@@ -50,9 +51,8 @@ class MediaScannerRepository(
                         existingByUri = existingByUri,
                         out = discovered
                     )
-                }
-                // Also match MediaStore entries whose DATA/RELATIVE_PATH resides inside this selected folder
-                if (!folderPathFragment.isNullOrBlank()) {
+                } else if (!folderPathFragment.isNullOrBlank()) {
+                    // Fallback to MediaStore entries whose DATA/RELATIVE_PATH resides inside this selected folder
                     scanMediaStore(
                         folderFilter = folderPathFragment,
                         existingByUri = existingByUri,
@@ -71,7 +71,10 @@ class MediaScannerRepository(
         val trackList = discovered.values.toList()
         if (trackList.isNotEmpty()) {
             trackDao.upsertAll(trackList.map { TrackEntity.fromDomain(it) })
-            trackDao.deleteMissingTracks(trackList.map { it.uriString })
+            val staleUris = (existingByUri.keys - discovered.keys).toList()
+            staleUris.chunked(500).forEach { chunk ->
+                trackDao.deleteTracksByUris(chunk)
+            }
         } else if (selectedFolderUris.isNotEmpty()) {
             trackDao.clearAll()
         }
@@ -91,7 +94,7 @@ class MediaScannerRepository(
                 uri = Uri.parse(entity.uriString),
                 durationMs = entity.durationMs
             )
-            val peaksCsv = result.waveformPeaks.joinToString(",") { "%.3f".format(it) }
+            val peaksCsv = result.waveformPeaks.joinToString(",") { String.format(Locale.US, "%.3f", it) }
             trackDao.updateAnalysis(entity.uriString, result.bpm, peaksCsv)
         }
     }

@@ -49,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -434,21 +435,22 @@ fun WaveformScrubBar(
     onSeekFraction: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val latestOnSeekFraction by rememberUpdatedState(onSeekFraction)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
-            .pointerInput(peaks) {
+            .pointerInput(Unit) {
                 detectTapGestures { offset ->
                     val frac = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                    onSeekFraction(frac)
+                    latestOnSeekFraction(frac)
                 }
             }
-            .pointerInput(peaks) {
+            .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, _ ->
                     change.consume()
                     val frac = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
-                    onSeekFraction(frac)
+                    latestOnSeekFraction(frac)
                 }
             }
             .testTag("waveform_scrub_bar")

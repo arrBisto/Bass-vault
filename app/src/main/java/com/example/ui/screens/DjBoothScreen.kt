@@ -55,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -89,6 +90,7 @@ import com.example.ui.theme.NeonMagenta
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import java.util.Locale
 
 @Composable
 fun DjBoothScreen(
@@ -119,8 +121,11 @@ fun DjBoothScreen(
     // Frame-paced vinyl rotation angles
     var angleA by remember { mutableFloatStateOf(0f) }
     var angleB by remember { mutableFloatStateOf(0f) }
+    val latestDjState by rememberUpdatedState(djState)
+    val anyDeckPlaying = djState.deckA.isPlaying || djState.deckB.isPlaying
 
-    LaunchedEffect(djState.deckA.isPlaying, djState.deckB.isPlaying, djState.deckA.tempoMultiplier, djState.deckB.tempoMultiplier, frameRateHz) {
+    LaunchedEffect(anyDeckPlaying, frameRateHz) {
+        if (!anyDeckPlaying) return@LaunchedEffect
         val minStepNs = if (frameRateHz >= 120) 6_900_000L else 16_600_000L
         var lastNs = 0L
         while (true) {
@@ -129,11 +134,12 @@ fun DjBoothScreen(
                 if (now - lastNs >= minStepNs) {
                     val dt = ((now - lastNs) / 1_000_000_000f).coerceAtMost(0.05f)
                     lastNs = now
-                    if (djState.deckA.isPlaying) {
-                        angleA = (angleA + dt * 110f * djState.deckA.tempoMultiplier) % 360f
+                    val curState = latestDjState
+                    if (curState.deckA.isPlaying) {
+                        angleA = (angleA + dt * 110f * curState.deckA.tempoMultiplier) % 360f
                     }
-                    if (djState.deckB.isPlaying) {
-                        angleB = (angleB + dt * 110f * djState.deckB.tempoMultiplier) % 360f
+                    if (curState.deckB.isPlaying) {
+                        angleB = (angleB + dt * 110f * curState.deckB.tempoMultiplier) % 360f
                     }
                 }
             }
@@ -446,7 +452,7 @@ private fun VinylDeckCard(
             ) {
                 Text(deckLabel, style = MaterialTheme.typography.labelMedium, color = accent, fontWeight = FontWeight.Bold)
                 Text(
-                    text = "%.1f BPM".format(deck.effectiveBpm),
+                    text = String.format(Locale.US, "%.1f BPM", deck.effectiveBpm),
                     style = MaterialTheme.typography.labelSmall,
                     color = TextPrimary
                 )
@@ -610,7 +616,7 @@ private fun ManualDeckControlsCard(
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("$label TEMPO", style = MaterialTheme.typography.labelSmall, color = accent)
-                Text("%+.1f%%".format((deck.tempoMultiplier - 1f) * 100f), style = MaterialTheme.typography.labelSmall, color = TextPrimary)
+                Text(String.format(Locale.US, "%+.1f%%", (deck.tempoMultiplier - 1f) * 100f), style = MaterialTheme.typography.labelSmall, color = TextPrimary)
             }
             Slider(
                 value = deck.tempoMultiplier,

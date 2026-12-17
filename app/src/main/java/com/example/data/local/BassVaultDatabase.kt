@@ -19,6 +19,7 @@ import com.example.data.model.AudioFormat
 import com.example.data.model.EqProfile
 import com.example.data.model.Track
 import kotlinx.coroutines.flow.Flow
+import java.util.Locale
 
 @Entity(tableName = "tracks")
 data class TrackEntity(
@@ -81,7 +82,7 @@ data class TrackEntity(
             folderPath = track.folderPath,
             folderLabel = track.folderLabel,
             artworkUri = track.artworkUri,
-            waveformCsv = track.waveformPeaks.joinToString(",") { "%.3f".format(it) },
+            waveformCsv = track.waveformPeaks.joinToString(",") { String.format(Locale.US, "%.3f", it) },
             dateAddedSec = track.dateAddedSec
         )
     }
@@ -138,7 +139,7 @@ data class CustomEqPresetEntity(
         fun fromDomain(profile: EqProfile): CustomEqPresetEntity = CustomEqPresetEntity(
             name = profile.name,
             preAmpDb = profile.preAmpDb,
-            bandGainsCsv = profile.bandGainsDb.joinToString(",") { "%.2f".format(it) },
+            bandGainsCsv = profile.bandGainsDb.joinToString(",") { String.format(Locale.US, "%.2f", it) },
             bassBoostStrength = profile.bassBoostStrength,
             virtualizerStrength = profile.virtualizerStrength,
             limiterEnabled = profile.limiterEnabled
@@ -166,8 +167,8 @@ interface TrackDao {
     @Query("UPDATE tracks SET bpm = :bpm, waveformCsv = :waveformCsv WHERE uriString = :uriString")
     suspend fun updateAnalysis(uriString: String, bpm: Int, waveformCsv: String)
 
-    @Query("DELETE FROM tracks WHERE uriString NOT IN (:validUris)")
-    suspend fun deleteMissingTracks(validUris: List<String>)
+    @Query("DELETE FROM tracks WHERE uriString IN (:uris)")
+    suspend fun deleteTracksByUris(uris: List<String>)
 
     @Query("DELETE FROM tracks")
     suspend fun clearAll()
