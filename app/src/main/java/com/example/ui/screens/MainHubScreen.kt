@@ -62,6 +62,7 @@ fun MainHubScreen(
     artistsCount: Int,
     playlistsCount: Int,
     frameRateHz: Int,
+    pulsatingGlow: Boolean,
     hasAudioPermission: Boolean,
     isScanning: Boolean,
     onRequestPermission: () -> Unit,
@@ -236,6 +237,8 @@ fun MainHubScreen(
                             title = "Songs",
                             subtitle = "${numberFmt.format(songsCount)} Tracks",
                             glowColor = palette.songsColor,
+                            pulsate = pulsatingGlow,
+                            pulseDelayMs = 0,
                             onClick = onOpenSongs,
                             modifier = Modifier
                                 .weight(1f)
@@ -248,6 +251,8 @@ fun MainHubScreen(
                             title = "Albums",
                             subtitle = "${numberFmt.format(albumsCount)} Records",
                             glowColor = palette.albumsColor,
+                            pulsate = pulsatingGlow,
+                            pulseDelayMs = 350,
                             onClick = onOpenAlbums,
                             modifier = Modifier
                                 .weight(1f)
@@ -268,6 +273,8 @@ fun MainHubScreen(
                             title = "Artists",
                             subtitle = "${numberFmt.format(artistsCount)} Artists",
                             glowColor = palette.artistsColor,
+                            pulsate = pulsatingGlow,
+                            pulseDelayMs = 700,
                             onClick = onOpenArtists,
                             modifier = Modifier
                                 .weight(1f)
@@ -280,6 +287,8 @@ fun MainHubScreen(
                             title = "Playlists",
                             subtitle = "${numberFmt.format(playlistsCount)} Custom Mixes",
                             glowColor = palette.playlistsColor,
+                            pulsate = pulsatingGlow,
+                            pulseDelayMs = 1050,
                             onClick = onOpenPlaylists,
                             modifier = Modifier
                                 .weight(1f)
@@ -300,6 +309,8 @@ fun MainHubScreen(
                             title = "DJ Booth",
                             subtitle = "Auto-Mix & BPM Match",
                             glowColor = palette.djBoothColor,
+                            pulsate = pulsatingGlow,
+                            pulseDelayMs = 1400,
                             onClick = onOpenDjBooth,
                             modifier = Modifier
                                 .weight(1f)
@@ -312,6 +323,8 @@ fun MainHubScreen(
                             title = "Settings",
                             subtitle = "Audio & Colors",
                             glowColor = palette.settingsColor,
+                            pulsate = pulsatingGlow,
+                            pulseDelayMs = 1750,
                             onClick = onOpenSettings,
                             modifier = Modifier
                                 .weight(1f)
@@ -335,6 +348,8 @@ private fun HubGridTile(
     title: String,
     subtitle: String,
     glowColor: Color,
+    pulsate: Boolean,
+    pulseDelayMs: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: @Composable () -> Unit
@@ -342,6 +357,8 @@ private fun HubGridTile(
     NeonGlassCard(
         glowColor = glowColor,
         cornerRadius = 22.dp,
+        pulsate = pulsate,
+        pulseDelayMs = pulseDelayMs,
         onClick = onClick,
         modifier = modifier
     ) {

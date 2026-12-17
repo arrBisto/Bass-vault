@@ -231,6 +231,7 @@ private fun BassVaultRoot(
             artworkUri = cur?.artworkUri,
             leftGlow = neonPalette.songsColor,
             rightGlow = neonPalette.albumsColor,
+            pulsate = settings.tabGlowPulsating,
             onOpenNowPlaying = {
                 if (cur == null && allTracks.isNotEmpty()) {
                     viewModel.playTracks(allTracks, 0)
@@ -282,6 +283,7 @@ private fun BassVaultRoot(
                             artistsCount = artists.size,
                             playlistsCount = playlists.size,
                             frameRateHz = settings.frameRateHz,
+                            pulsatingGlow = settings.tabGlowPulsating,
                             hasAudioPermission = hasAudioPermission || settings.selectedFolderUris.isNotEmpty(),
                             isScanning = isScanning,
                             onRequestPermission = requestAudioPerms,
@@ -452,6 +454,7 @@ private fun BassVaultRoot(
                             onRemoveFolder = viewModel::removeMusicFolderUri,
                             onRescanLibrary = viewModel::scanLibrary,
                             onUpdateTabColors = viewModel::updateTabColors,
+                            onSetTabGlowPulsating = viewModel::setTabGlowPulsating,
                             onUpdateVisualiserPalette = viewModel::updateVisualiserPalette,
                             onSetFrameRateHz = viewModel::setFrameRateHz,
                             onSetStrobeIntensity = viewModel::setStrobeIntensity,

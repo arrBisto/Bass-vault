@@ -103,6 +103,7 @@ fun SettingsScreen(
     onRemoveFolder: (String) -> Unit,
     onRescanLibrary: () -> Unit,
     onUpdateTabColors: (TabColorSettings) -> Unit,
+    onSetTabGlowPulsating: (Boolean) -> Unit,
     onUpdateVisualiserPalette: (VisualiserStyle, VisualiserPalette) -> Unit,
     onSetFrameRateHz: (Int) -> Unit,
     onSetStrobeIntensity: (Float) -> Unit,
@@ -247,6 +248,27 @@ fun SettingsScreen(
                             TextButton(onClick = { onUpdateTabColors(TabColorSettings()) }) {
                                 Text("Reset", color = TextSecondary)
                             }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text("Pulsating Neon Aura", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+                                Text(
+                                    "Animated breathing glow around frosted glass tabs",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary
+                                )
+                            }
+                            Switch(
+                                checked = settings.tabGlowPulsating,
+                                onCheckedChange = onSetTabGlowPulsating,
+                                colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = CyberPurple),
+                                modifier = Modifier.testTag("settings_tab_pulsating_switch")
+                            )
                         }
 
                         val tabItems = listOf(

@@ -89,6 +89,10 @@ class SettingsRepository(private val context: Context) {
         s.copy(tabColors = tabColors)
     }
 
+    suspend fun setTabGlowPulsating(enabled: Boolean) = updateSettings { s ->
+        s.copy(tabGlowPulsating = enabled)
+    }
+
     suspend fun updateVisualiserPalette(style: VisualiserStyle, palette: VisualiserPalette) = updateSettings { s ->
         val updated = s.visualiserPalettes.toMutableMap()
         updated[style.name] = palette

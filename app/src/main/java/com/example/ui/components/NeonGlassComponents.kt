@@ -117,62 +117,176 @@ fun OledCyberBackground(
 }
 
 /**
- * Frosted glassmorphism card with 1px glowing neon border & internal neon radial sheen.
+ * High-detail cinematic frosted glassmorphism card with diagonal specular catchlight,
+ * inner frosted bevel, internal neon mist, and optional pulsating multi-layer outer neon aura.
  */
 @Composable
 fun NeonGlassCard(
     glowColor: Color,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 22.dp,
+    pulsate: Boolean = false,
+    pulseDelayMs: Int = 0,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val pulseFactor = if (pulsate) {
+        val infiniteTransition = rememberInfiniteTransition(label = "neonPulse")
+        val anim by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+                initialStartOffset = androidx.compose.animation.core.StartOffset(pulseDelayMs)
+            ),
+            label = "cardPulse"
+        )
+        anim
+    } else {
+        0.35f
+    }
+
     val baseModifier = modifier
         .drawBehind {
             val radiusPx = cornerRadius.toPx()
-            // Subtle outer neon bloom halo around 1px border
+            val outerAlpha = 0.08f + pulseFactor * 0.14f
+            val midAlpha = 0.14f + pulseFactor * 0.22f
+            val innerAlpha = 0.26f + pulseFactor * 0.30f
+
+            // Ambient radial neon backlight behind the frosted glass card
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        glowColor.copy(alpha = 0.16f + pulseFactor * 0.18f),
+                        glowColor.copy(alpha = 0.05f + pulseFactor * 0.06f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.5f, size.height * 0.52f),
+                    radius = size.maxDimension * 0.78f
+                ),
+                radius = size.maxDimension * 0.78f,
+                center = Offset(size.width * 0.5f, size.height * 0.52f)
+            )
+
+            // 3-tier pulsating neon border bloom
             drawRoundRect(
-                color = glowColor.copy(alpha = 0.18f),
+                color = glowColor.copy(alpha = outerAlpha),
                 cornerRadius = CornerRadius(radiusPx, radiusPx),
-                style = Stroke(width = 6.dp.toPx())
+                style = Stroke(width = (15f + pulseFactor * 7f).dp.toPx())
             )
             drawRoundRect(
-                color = glowColor.copy(alpha = 0.10f),
+                color = glowColor.copy(alpha = midAlpha),
                 cornerRadius = CornerRadius(radiusPx, radiusPx),
-                style = Stroke(width = 12.dp.toPx())
+                style = Stroke(width = (8f + pulseFactor * 3f).dp.toPx())
+            )
+            drawRoundRect(
+                color = glowColor.copy(alpha = innerAlpha),
+                cornerRadius = CornerRadius(radiusPx, radiusPx),
+                style = Stroke(width = 3.5.dp.toPx())
             )
         }
         .clip(shape)
         .background(
             brush = Brush.verticalGradient(
                 colors = listOf(
-                    Color(0xD6151B28),
-                    Color(0xDF0B0E16)
+                    Color(0xB8182032),
+                    Color(0xC90E1320),
+                    Color(0xD8080B12)
                 )
             )
         )
         .drawBehind {
-            // Diagonal frosted specular sheen + bottom-center neon tint bleed
+            // Cinematic frosted-glass internal mist & multi-layered specular light refraction
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        glowColor.copy(alpha = 0.18f + pulseFactor * 0.10f),
+                        glowColor.copy(alpha = 0.06f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.5f, size.height * 0.42f),
+                    radius = size.maxDimension * 0.68f
+                ),
+                radius = size.maxDimension * 0.68f,
+                center = Offset(size.width * 0.5f, size.height * 0.42f)
+            )
+
+            // Frosted glass diagonal specular streak (top-left catchlight to bottom-right)
             drawRect(
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.07f),
+                        Color.White.copy(alpha = 0.16f),
+                        Color.White.copy(alpha = 0.05f),
                         Color.Transparent,
-                        glowColor.copy(alpha = 0.14f)
+                        Color.White.copy(alpha = 0.03f),
+                        glowColor.copy(alpha = 0.16f + pulseFactor * 0.08f)
                     ),
-                    start = Offset.Zero,
+                    start = Offset(0f, 0f),
                     end = Offset(size.width, size.height)
                 )
             )
+
+            // Crisp diagonal glass reflection band in top-right quadrant
+            val sheenPath = androidx.compose.ui.graphics.Path().apply {
+                moveTo(size.width * 0.46f, 0f)
+                lineTo(size.width * 0.78f, 0f)
+                lineTo(size.width, size.height * 0.28f)
+                lineTo(size.width, size.height * 0.48f)
+                close()
+            }
+            drawPath(
+                path = sheenPath,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.11f),
+                        Color.White.copy(alpha = 0.01f)
+                    )
+                )
+            )
+
+            // Subtle frosted micro-texture frost lines
+            val step = 5.dp.toPx()
+            var y = step
+            while (y < size.height) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.014f),
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1f
+                )
+                y += step
+            }
+
+            // Inner 1px frosted glass bevel catchlight
+            val innerRadius = (cornerRadius - 1.dp).coerceAtLeast(2.dp).toPx()
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.28f),
+                        Color.White.copy(alpha = 0.04f),
+                        glowColor.copy(alpha = 0.22f)
+                    )
+                ),
+                topLeft = Offset(1.5.dp.toPx(), 1.5.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(
+                    (size.width - 3.dp.toPx()).coerceAtLeast(0f),
+                    (size.height - 3.dp.toPx()).coerceAtLeast(0f)
+                ),
+                cornerRadius = CornerRadius(innerRadius, innerRadius),
+                style = Stroke(width = 1.dp.toPx())
+            )
         }
         .border(
-            width = 1.dp,
+            width = 1.2.dp,
             brush = Brush.verticalGradient(
                 colors = listOf(
-                    glowColor.copy(alpha = 0.95f),
-                    glowColor.copy(alpha = 0.55f),
-                    glowColor.copy(alpha = 0.85f)
+                    androidx.compose.ui.graphics.lerp(glowColor, Color.White, 0.28f * pulseFactor)
+                        .copy(alpha = 0.85f + pulseFactor * 0.15f),
+                    glowColor.copy(alpha = 0.55f + pulseFactor * 0.30f),
+                    androidx.compose.ui.graphics.lerp(glowColor, Color.White, 0.18f * pulseFactor)
+                        .copy(alpha = 0.80f + pulseFactor * 0.20f)
                 )
             ),
             shape = shape
@@ -253,6 +367,7 @@ fun FrostedMiniPlayerBar(
     artworkUri: String?,
     leftGlow: Color,
     rightGlow: Color,
+    pulsate: Boolean = true,
     onOpenNowPlaying: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onNext: () -> Unit,
@@ -269,6 +384,20 @@ fun FrostedMiniPlayerBar(
         ),
         label = "vinylAngle"
     )
+    val glowPulse = if (pulsate) {
+        val pulseAnim by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "miniPlayerPulse"
+        )
+        pulseAnim
+    } else {
+        0.35f
+    }
     val effectiveAngle = if (isPlaying) spinAngle else 0f
     val pillShape = RoundedCornerShape(38.dp)
 
@@ -284,34 +413,54 @@ fun FrostedMiniPlayerBar(
                 .drawBehind {
                     drawRoundRect(
                         brush = Brush.horizontalGradient(
-                            colors = listOf(leftGlow.copy(alpha = 0.25f), rightGlow.copy(alpha = 0.25f))
+                            colors = listOf(
+                                leftGlow.copy(alpha = 0.14f + glowPulse * 0.18f),
+                                rightGlow.copy(alpha = 0.14f + glowPulse * 0.18f)
+                            )
                         ),
                         cornerRadius = CornerRadius(38.dp.toPx(), 38.dp.toPx()),
-                        style = Stroke(width = 8.dp.toPx())
+                        style = Stroke(width = (10f + glowPulse * 5f).dp.toPx())
                     )
                 }
                 .clip(pillShape)
                 .clickable(onClick = onOpenNowPlaying)
                 .testTag("mini_player_bar"),
             shape = pillShape,
-            color = GlassBase,
+            color = Color(0xC80D121D),
             border = BorderStroke(
-                width = 1.2.dp,
-                brush = Brush.horizontalGradient(listOf(leftGlow, rightGlow))
+                width = 1.3.dp,
+                brush = Brush.horizontalGradient(
+                    listOf(
+                        leftGlow.copy(alpha = 0.8f + glowPulse * 0.2f),
+                        androidx.compose.ui.graphics.lerp(leftGlow, rightGlow, 0.5f).copy(alpha = 0.65f + glowPulse * 0.25f),
+                        rightGlow.copy(alpha = 0.8f + glowPulse * 0.2f)
+                    )
+                )
             )
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.horizontalGradient(
+                        Brush.verticalGradient(
                             listOf(
-                                leftGlow.copy(alpha = 0.08f),
-                                Color(0xCC121723),
-                                rightGlow.copy(alpha = 0.08f)
+                                Color.White.copy(alpha = 0.08f),
+                                Color(0xB80E1422),
+                                Color(0xCC090C14)
                             )
                         )
                     )
+                    .drawBehind {
+                        drawRect(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    leftGlow.copy(alpha = 0.14f + glowPulse * 0.08f),
+                                    Color.Transparent,
+                                    rightGlow.copy(alpha = 0.14f + glowPulse * 0.08f)
+                                )
+                            )
+                        )
+                    }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

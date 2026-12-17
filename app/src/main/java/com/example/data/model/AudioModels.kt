@@ -159,6 +159,7 @@ data class AppSettings(
     val bpmSyncSensitivity: Float = 0.75f,
     val gaplessPlayback: Boolean = true,
     val activeVisualiser: String = VisualiserStyle.NEON_SPECTRUM_BARS.name,
+    val tabGlowPulsating: Boolean = true,
     val tabColors: TabColorSettings = TabColorSettings(),
     val visualiserPalettes: Map<String, VisualiserPalette> = VisualiserStyle.entries.associate {
         it.name to VisualiserPalette(it.defaultPrimary, it.defaultSecondary, dualTone = true)

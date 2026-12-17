@@ -334,6 +334,10 @@ class BassVaultViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch { settingsRepo.updateTabColors(tabColors) }
     }
 
+    fun setTabGlowPulsating(enabled: Boolean) {
+        viewModelScope.launch { settingsRepo.setTabGlowPulsating(enabled) }
+    }
+
     fun updateVisualiserPalette(style: VisualiserStyle, palette: VisualiserPalette) {
         viewModelScope.launch { settingsRepo.updateVisualiserPalette(style, palette) }
     }
