@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Bass-Vault</string>
+    <string name="brand_title">BASS-VAULT</string>
+    <string name="brand_subtitle">HIGH-RES AUDIOPHILE PLAYER • 144Hz ENGINE</string>
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="tab_dj_booth">DJ Booth</string>
+    <string name="tab_settings">Settings</string>
+    <string name="now_playing_label">Now Playing:</string>
+    <string name="permission_audio_title">Audio Library Access</string>
+    <string name="permission_audio_desc">Grant local audio permission or select music folders to index MP3, FLAC, WAV, and M4A tracks.</string>
+    <string name="grant_permission">Grant Audio Access</string>
+    <string name="pick_music_folder">Add Music Folder</string>
+    <string name="scan_library">Scan Library</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Bass-Vault",
+  "description": "High-Res Audiophile Music Player with 144Hz Visualiser Engine, 10-Band Studio Heat-Map EQ, and Dual-Deck DJ Booth",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
